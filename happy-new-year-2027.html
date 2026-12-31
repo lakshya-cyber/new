@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>This is For you</title>
+<meta name="claude:search" content="A romantic Happy New Year 2027 surprise page. Open it to see a countdown, fireworks, wishes in many languages, a typed love letter and an envelope. Night sky with pink and gold effects.">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Parisienne&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#05030d;--plum:#24104a;--pink:#ff6fa8;--gold:#ffd27a;--cream:#fff4ee;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{overflow:hidden;background:var(--ink) radial-gradient(ellipse at 50% 115%,#5a1d5e,var(--plum) 35%,var(--ink) 75%);color:var(--cream);font:500 1.25rem/1.5 "Cormorant Garamond",Georgia,serif;text-align:center}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.scene{position:fixed;inset:0;display:flex;overflow:auto;padding:64px 20px;opacity:0;visibility:hidden;transform:scale(.96);filter:blur(8px);transition:1s}
+.scene.on{opacity:1;visibility:visible;transform:none;filter:none}
+.in{margin:auto;width:min(640px,100%);display:flex;flex-direction:column;align-items:center;gap:26px}
+h1,.script{font-family:Parisienne,cursive;font-weight:400;line-height:1.35;text-shadow:0 0 18px var(--pink)}
+h1{font-size:clamp(2.6rem,10vw,5rem)}
+.script{font-size:clamp(1.8rem,6vw,2.7rem)}
+button{font:700 1.15rem "Cormorant Garamond",Georgia,serif;color:var(--cream);background:linear-gradient(120deg,#ff6fa866,#7a3cff55);border:1px solid var(--gold);border-radius:99px;padding:14px 30px;cursor:pointer;backdrop-filter:blur(10px);animation:glow 2s ease-in-out infinite;transition:transform .25s}
+button:hover{transform:scale(1.07)}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+@keyframes glow{50%{box-shadow:0 0 30px var(--pink)}}
+.later{opacity:0;visibility:hidden;transition:.8s}.later.on{opacity:1;visibility:visible}
+#count{font-size:clamp(9rem,45vw,18rem);line-height:1;color:var(--gold);text-shadow:0 0 50px var(--pink)}
+.pop{animation:pop 1s both}
+@keyframes pop{from{opacity:0;transform:scale(2)}40%{opacity:1;transform:none}to{opacity:.1;transform:scale(.7)}}
+.big{font-size:clamp(3rem,13vw,6.5rem);line-height:1.15;font-weight:700;background:linear-gradient(100deg,var(--gold),#fff,var(--pink),var(--gold));background-size:300%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px #ffb34788);animation:shine 5s linear infinite}
+@keyframes shine{to{background-position:300%}}
+#wish{min-height:230px;display:flex;flex-direction:column;justify-content:center;transition:.6s}
+#wish.out{opacity:0;transform:translateY(16px)}
+#word{font-size:clamp(2.2rem,8vw,4rem);line-height:1.6;text-shadow:0 0 24px var(--pink)}
+#lang{color:var(--gold);font-style:italic}
+.glass{background:#ffffff0f;border:1px solid #ffd27a55;border-radius:6px 28px;padding:clamp(22px,6vw,44px);backdrop-filter:blur(12px);box-shadow:0 20px 60px #0008;width:100%}
+#typed{font-style:italic;font-size:clamp(1.25rem,4.5vw,1.6rem);text-align:left;white-space:pre-wrap;min-height:13em}
+#env{position:relative;width:min(340px,86vw);height:220px;margin-top:120px;perspective:900px}
+#env>*{position:absolute;inset:0}
+.back{background:#4b1c63;border-radius:8px}
+.paper{background:var(--cream);color:#3a1140;border-radius:6px;padding:14px;inset:12px!important;font-style:italic;font-size:1.05rem;line-height:1.4;display:flex;align-items:center;transition:transform 1.3s 1s,height 1.3s 1s;z-index:2}
+.front{background:linear-gradient(#8a3484,#5b2070);clip-path:polygon(0 0,50% 55%,100% 0,100% 100%,0 100%);z-index:3;border-radius:8px}
+.flap{background:#a3438f;clip-path:polygon(0 0,100% 0,50% 58%);transform-origin:top;transition:transform .9s,z-index 0s .5s;z-index:4}
+.seal{inset:auto!important;left:calc(50% - 28px);top:100px;width:56px;height:56px;border-radius:50%;background:radial-gradient(#ffe6ad,#c58a2c);z-index:5;font-size:1.6rem;line-height:56px;transition:.4s}
+.open .flap{transform:rotateX(180deg);z-index:1}
+.open .seal{opacity:0;transform:scale(2)}
+.open .paper{transform:translateY(-135px);height:200px}
+#mute{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:12px;z-index:9;padding:8px 16px;font-size:1rem;animation:none}
+#cur{position:fixed;left:0;top:0;width:30px;height:30px;margin:-15px;border:1px solid var(--gold);border-radius:50%;pointer-events:none;z-index:10;display:none;box-shadow:0 0 14px var(--pink)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+<button id="mute" hidden aria-pressed="false">🔊 Mute</button>
+
+<section class="scene on" id="s0"><div class="in">
+<h1>Hey, someone special... </h1>
+<p>I made you a little piece of the night sky.</p>
+<button id="open" onclick="music()">Open Your Surprise ✨</button>
+</div></section>
+
+<section class="scene" id="s1"><div class="in"><div id="count" aria-live="assertive"></div></div></section>
+
+<section class="scene" id="s2"><div class="in">
+<h1 class="big">HAPPY NEW YEAR 2027!</h1>
+<button data-go="3">Hear it around the world 🌍</button>
+</div></section>
+
+<section class="scene" id="s3"><div class="in">
+<p class="script">One language isn’t enough for you</p>
+<div id="wish"><div id="word"></div><div id="lang"></div></div>
+<button id="skip">Read my letter 💗</button>
+</div></section>
+
+<section class="scene" id="s4"><div class="in">
+<div class="glass"><p class="script">Dear you,</p><p id="typed"></p></div>
+<button class="later" id="more">One Last Surprise? 💌</button>
+</div></section>
+
+<section class="scene" id="s5"><div class="in">
+<div id="env">
+<div class="back"></div>
+<div class="paper">I don’t know what this year has planned, but I hope it brings more reasons for you to smile. ❤️</div>
+<div class="front"></div><div class="flap"></div><div class="seal">❤</div>
+</div>
+<p id="hint">Tap the seal</p>
+<button id="seal">Open the envelope</button>
+<button class="later" id="end" data-go="6">One more thing ✨</button>
+</div></section>
+
+<section class="scene" id="s6"><div class="in">
+<h1>Here’s to 365 new chances to smile. Happy New Year </h1>
+<button id="again">Live it again</button>
+</div></section>
+<div id="cur"></div>
+
+<script>
+const $=s=>document.querySelector(s), calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const c=$('#sky'),x=c.getContext('2d'),rnd=(a,b)=>a+Math.random()*(b-a),COL=['#ff6fa8','#ffd27a','#b78bff','#fff4ee'],pick=a=>a[Math.random()*a.length|0];
+let W,H,P=[],stars=[],scene=0,timers=[];
+function size(){const d=Math.min(devicePixelRatio,2);W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0);stars=Array.from({length:Math.min(220,W*H/5000)},()=>[rnd(0,W),rnd(0,H),rnd(.3,1.6),rnd(0,7)])}
+addEventListener('resize',size);size();
+const add=o=>P.length<900&&P.push({vx:0,vy:0,g:0,life:200,s:3,c:pick(COL),t:'dot',...o});
+function burst(px,py){const col=pick(COL),heart=Math.random()<.3;for(let i=0;i<70;i++){const a=i/70*6.283,v=heart?.22:rnd(1,5);
+ const vx=heart?16*Math.sin(a)**3*v:Math.cos(a)*v, vy=heart?-(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))*v:Math.sin(a)*v;
+ add({x:px,y:py,vx,vy,g:.035,life:rnd(60,100),s:2.4,c:col})}}
+function party(n){for(let i=0;i<n;i++)timers.push(setTimeout(()=>burst(rnd(W*.15,W*.85),rnd(H*.1,H*.5)),i*450))}
+function confetti(){for(let i=0;i<(calm?30:160);i++)add({x:rnd(0,W),y:rnd(-H,0),vx:rnd(-1,1),vy:rnd(2,4),life:600,s:rnd(4,8),t:'conf'})}
+function balloons(){for(let i=0;i<9;i++)add({x:rnd(0,W),y:H+rnd(40,500),vy:-rnd(.8,1.7),life:1400,s:rnd(18,28),t:'bal'})}
+let f=0;
+function draw(){f++;x.clearRect(0,0,W,H);
+ for(const[a,b,r,p]of stars){x.globalAlpha=.35+.65*Math.abs(Math.sin(f/50+p));x.fillStyle='#fff';x.beginPath();x.arc(a,b,r,0,7);x.fill()}
+ if(!calm){if(f%22==0)add({x:rnd(0,W),y:H+20,vy:-rnd(.5,1.2),life:900,s:rnd(10,24),t:'heart'});
+  if(f%(scene>1?4:14)==0)add({x:rnd(0,W),y:H,vx:rnd(-.3,.3),vy:-rnd(.4,1.4),life:600,s:rnd(1,2.5),c:'#ffd27a'});
+  if((scene==2||scene==6)&&f%80==0)burst(rnd(W*.1,W*.9),rnd(H*.1,H*.4))}
+ P=P.filter(p=>--p.life>0&&p.y<H+600&&p.y>-H-50);
+ for(const p of P){p.vy+=p.g;p.x+=p.vx;p.y+=p.vy;x.globalAlpha=Math.min(1,p.life/50);x.fillStyle=p.c;
+  if(p.t=='heart'){x.globalAlpha*=.5;x.font=p.s+'px serif';x.fillText('♥',p.x+Math.sin((f+p.s*9)/40)*12,p.y)}
+  else if(p.t=='conf')x.fillRect(p.x,p.y,p.s,p.s*Math.abs(Math.sin((f+p.s*20)/10)));
+  else if(p.t=='bal'){const bx=p.x+Math.sin((f+p.s*30)/60)*18;x.globalAlpha=.75;x.beginPath();x.ellipse(bx,p.y,p.s,p.s*1.25,0,0,7);x.fill();x.strokeStyle='#fff6';x.beginPath();x.moveTo(bx,p.y+p.s*1.25);x.quadraticCurveTo(bx+12,p.y+p.s*2,bx,p.y+p.s*3);x.stroke()}
+  else{x.beginPath();x.arc(p.x,p.y,p.s,0,7);x.fill()}}
+ x.globalAlpha=1;requestAnimationFrame(draw)}
+draw();
+
+// Soft music box, generated in the browser
+// Custom background music
+// Mobile-friendly selected song playback
+// Android-friendly music player
+const audio = new Audio("Adriano Celentano - Ja tebia liubliu.mp3");
+
+audio.preload = "auto";
+audio.volume = 0.5;
+
+const START_TIME = 115; // Start at 00:45
+const END_TIME = 172;   // Stop at 01:12
+
+let muted = false;
+let isPlaying = false;
+
+// Preload the audio
+audio.load();
+
+function music() {
+    $('#mute').hidden = false;
+
+    if (audio.readyState >= 1) {
+        playSelectedPart();
+    } else {
+        audio.addEventListener(
+            "loadedmetadata",
+            playSelectedPart,
+            { once: true }
+        );
+    }
+}
+
+function playSelectedPart() {
+    audio.currentTime = START_TIME;
+
+    audio.play()
+        .then(() => {
+            isPlaying = true;
+        })
+        .catch(error => {
+            console.error("Audio playback failed:", error);
+            alert("Please tap Open Your Surprise again to play music.");
+        });
+}
+
+// Stop at your selected ending time
+audio.addEventListener("timeupdate", () => {
+    if (isPlaying && audio.currentTime >= END_TIME) {
+        audio.pause();
+        audio.currentTime = START_TIME;
+        isPlaying = false;
+    }
+});
+
+// Mute button
+$('#mute').onclick = () => {
+    muted = !muted;
+    audio.muted = muted;
+
+    $('#mute').textContent = muted
+        ? "🔇 Unmute"
+        : "🔊 Mute";
+};
+
+const wait=(fn,ms)=>timers.push(setTimeout(fn,ms));
+function go(i){timers.forEach(clearTimeout);timers=[];scene=i;document.querySelectorAll('.scene').forEach((s,j)=>s.classList.toggle('on',i==j));
+ if(i==2){party(8);confetti();balloons()}
+ if(i==3)wishes(0);
+ if(i==4)type(0);
+ if(i==6){party(6);confetti()}}
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(+b.dataset.go));
+$('#open').onclick=()=>{music();go(1);[3,2,1].forEach((v,k)=>wait(()=>{const e=$('#count');e.textContent=v;e.className='';e.offsetWidth;e.className='pop'},300+k*1100));wait(()=>go(2),3700)};
+
+const L=[['Happy New Year','English'],['नया साल मुबारक हो','Hindi','hi'],['Bonne Année','French','fr'],['¡Feliz Año Nuevo!','Spanish','es'],['明けましておめでとう','Japanese','ja'],['새해 복 많이 받으세요','Korean','ko'],['Frohes Neues Jahr','German','de'],['Felice Anno Nuovo','Italian','it'],['سنة جديدة سعيدة','Arabic','ar'],['新年快乐','Chinese','zh'],['শুভ নববর্ষ','Bengali','bn'],['ਨਵਾਂ ਸਾਲ ਮੁਬਾਰਕ','Punjabi','pa'],['இனிய புத்தாண்டு வாழ்த்துகள்','Tamil','ta']];
+function wishes(i){const w=$('#wish'),[t,l,code]=L[i%L.length];$('#word').textContent=t+' ❤️';$('#word').lang=code;$('#word').dir=code=='ar'?'rtl':'ltr';$('#lang').textContent=l;w.className='';
+ wait(()=>w.className='out',1900);wait(()=>wishes(i+1),2500)}
+$('#skip').onclick=()=>go(4);
+
+const letter="Some people make ordinary moments feel special. I hope this new year brings you endless smiles, beautiful memories, unexpected happiness, and everything your heart wishes for.\n\nAnd maybe... a little more time with me? 🙈❤️",chars=Array.from(letter);
+function type(i){if(!i)$('#more').classList.remove('on');$('#typed').textContent=chars.slice(0,i).join('');
+ if(i<chars.length)wait(()=>type(i+1),chars[i-1]=='.'?220:42);else $('#more').classList.add('on')}
+$('#more').onclick=()=>go(5);
+
+function unseal(){if($('#env').classList.contains('open'))return;$('#env').classList.add('open');$('#seal').hidden=true;$('#hint').hidden=true;burst(W/2,H*.3);wait(()=>$('#end').classList.add('on'),3000)}
+$('#seal').onclick=$('#env').onclick=unseal;
+$('#again').onclick=()=>{$('#env').classList.remove('open');$('#seal').hidden=$('#hint').hidden=false;$('#end').classList.remove('on');P=[];go(0)};
+
+if(matchMedia('(pointer:fine)').matches){const u=$('#cur');addEventListener('pointermove',e=>{u.style.display='block';u.style.transform=`translate(${e.clientX}px,${e.clientY}px)`;if(!calm&&Math.random()<.3)add({x:e.clientX,y:e.clientY,vy:.6,life:40,s:2})})}
+</script>
+
+<audio id="romanticMusic" preload="auto">
+    <source src="Adriano Celentano - Ja tebia liubliu.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+const audio = document.getElementById("romanticMusic");
+
+function music() {
+    audio.currentTime = 115;
+
+    audio.play().then(() => {
+        audio.ontimeupdate = () => {
+            if (audio.currentTime >= 172) {
+                audio.pause();
+                audio.currentTime = 172;
+            }
+        };
+    }).catch(error => {
+        console.log(error);
+    });
+}
+</script>
+
+</body>
+</html>
