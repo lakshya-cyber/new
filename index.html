@@ -195,7 +195,7 @@ function go(i){timers.forEach(clearTimeout);timers=[];scene=i;document.querySele
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(+b.dataset.go));
 $('#open').onclick=()=>{music();go(1);[3,2,1].forEach((v,k)=>wait(()=>{const e=$('#count');e.textContent=v;e.className='';e.offsetWidth;e.className='pop'},300+k*1100));wait(()=>go(2),3700)};
 
-const L=[['Happy New Year','English'],['नया साल मुबारक हो','Hindi','hi'],['Bonne Année','French','fr'],['¡Feliz Año Nuevo!','Spanish','es'],['明けましておめでとう','Japanese','ja'],['새해 복 많이 받으세요','Korean','ko'],['Frohes Neues Jahr','German','de'],['Felice Anno Nuovo','Italian','it'],['سنة جديدة سعيدة','Arabic','ar'],['新年快乐','Chinese','zh'],['শুভ নববর্ষ','Bengali','bn'],['ਨਵਾਂ ਸਾਲ ਮੁਬਾਰਕ','Punjabi','pa'],['இனிய புத்தாண்டு வாழ்த்துகள்','Tamil','ta']];
+const L=[['Happy New Year','English'],['नया साल मुबारक हो','Hindi','hi'],['Bonne Année','French','fr'],['te amo','Spanish','es'],['愛してます','Japanese','ja'],['새해 복 많이 받으세요','Korean','ko'],['Ich liebe dich','German','de'],['Felice Anno Nuovo','Italian','it'],['سنة جديدة سعيدة','Arabic','ar'],['新年快乐','Chinese','zh']];
 function wishes(i){const w=$('#wish'),[t,l,code]=L[i%L.length];$('#word').textContent=t+' ❤️';$('#word').lang=code;$('#word').dir=code=='ar'?'rtl':'ltr';$('#lang').textContent=l;w.className='';
  wait(()=>w.className='out',1900);wait(()=>wishes(i+1),2500)}
 $('#skip').onclick=()=>go(4);
