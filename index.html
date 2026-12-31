@@ -200,7 +200,7 @@ function wishes(i){const w=$('#wish'),[t,l,code]=L[i%L.length];$('#word').textCo
  wait(()=>w.className='out',1900);wait(()=>wishes(i+1),2500)}
 $('#skip').onclick=()=>go(4);
 
-const letter="Some people make ordinary moments feel special. I hope this new year brings you endless smiles, beautiful memories, unexpected happiness, and everything your heart wishes for.\n\nAnd maybe... a little more time with me? 🙈❤️",chars=Array.from(letter);
+const letter="Some people make ordinary moments feel special. I hope this new year brings you endless smiles, beautiful memories, unexpected happiness, and everything your heart wishes for.\n\nAnd maybe... a little more time with ....... 🙈❤️",chars=Array.from(letter);
 function type(i){if(!i)$('#more').classList.remove('on');$('#typed').textContent=chars.slice(0,i).join('');
  if(i<chars.length)wait(()=>type(i+1),chars[i-1]=='.'?220:42);else $('#more').classList.add('on')}
 $('#more').onclick=()=>go(5);
