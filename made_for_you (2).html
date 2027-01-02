@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Made for you</title>
+<style>
+html,body{margin:0;height:100%;background:#0d0909;overflow:hidden}
+canvas{display:block;width:100%;height:100%;cursor:pointer}
+</style></head><body>
+<canvas id="c" aria-label="A portrait of eyes drawn with text. Tap to play or replay."></canvas>
+<script>
+// Change these two lines
+const MESSAGE = "I wrote this for you";
+const LETTERS = "happybirthday";   // letters that draw the picture
+
+const PHOTO = "./Playful Dark Eyes Close-Up.png";
+const c = document.getElementById("c"), x = c.getContext("2d");
+const COLS = 300, CW = 8, CH = 9;
+const art = document.createElement("canvas");
+let cells = [], start = null, W, H;
+
+function resize(){
+  const d = Math.min(devicePixelRatio||1, 2);
+  W = innerWidth; H = innerHeight;
+  c.width = W*d; c.height = H*d; x.setTransform(d,0,0,d,0,0);
+}
+addEventListener("resize", resize); resize();
+let started = false;
+
+const audio = new Audio("./Adriano Celentano - Ja tebia liubliu.mp3");
+audio.loop = true;
+audio.volume = 0.7;
+
+function music() {
+    audio.currentTime = 0;
+    audio.play().catch(error => {
+        console.log("Audio playback error:", error);
+    });
+}
+
+c.onclick = () => {
+    started = true;
+    start = null;
+    music();
+};
+
+
+const img = new Image();
+
+img.onload = () => {
+  console.log("Photo loaded:", img.width, img.height);
+
+  const rows = Math.round(COLS * img.height / img.width * CW / CH);
+
+  const s = document.createElement("canvas");
+  s.width = COLS;
+  s.height = rows;
+
+  const sx = s.getContext("2d");
+  sx.drawImage(img, 0, 0, COLS, rows);
+
+  const p = sx.getImageData(0, 0, COLS, rows).data;
+
+  art.width = COLS * CW;
+  art.height = rows * CH;
+
+  const a = art.getContext("2d");
+  a.font = "bold 10px monospace";
+  a.textBaseline = "top";
+
+  cells = [];
+
+  for (let r = 0; r < rows; r++) {
+    for (let k = 0; k < COLS; k++) {
+      const i = (r * COLS + k) * 4;
+
+      let l = (0.3 * p[i] + 0.59 * p[i + 1] + 0.11 * p[i + 2]) / 255;
+      l = Math.max(0, Math.min(1, (l - 0.5) * 1.35 + 0.56));
+
+      const col = `rgb(${l * 255 | 0},${l * 228 | 0},${l * 205 | 0})`;
+      const ch = LETTERS[(r * COLS + k) % LETTERS.length];
+
+      a.fillStyle = col;
+      a.globalAlpha = 0.45;
+      a.fillRect(k * CW, r * CH, CW, CH);
+
+      a.globalAlpha = 1;
+      a.fillText(ch, k * CW, r * CH);
+
+      if ((r + k) % 6 === 0) {
+        cells.push({
+          ch, col,
+          tx: k * CW,
+          ty: r * CH,
+          rx: Math.random(),
+          ry: Math.random(),
+          d: Math.random() * 0.4
+        });
+      }
+    }
+  }
+
+  console.log("Portrait created successfully!");
+  requestAnimationFrame(draw);
+  
+};
+
+img.onerror = () => {
+  console.error("Cannot load photo. Check PHOTO filename.");
+};
+
+img.src = PHOTO;
+
+
+const ease = t => t<0?0 : t>1?1 : t*t*(3-2*t);
+const code = ['const you = "special";','while (today === yourDay) {','  smile();',
+  '  wish(you, "happiness");','}','function draw(eyes) {','  return eyes.map(shine);','}'];
+
+function draw(now){
+  requestAnimationFrame(draw);
+  if(!started){
+    x.globalAlpha = 1; x.fillStyle = "#0d0909"; x.fillRect(0,0,W,H);
+    x.fillStyle = "#f3ddca"; x.font = "20px Georgia, serif"; x.textAlign = "center";
+    x.fillText("Tap to play", W/2, H/2); return;
+  }
+  start ??= now;
+  const t = (now-start)/1000;
+  x.globalAlpha = 1; x.fillStyle = "#0d0909"; x.fillRect(0,0,W,H);
+  const fit = Math.min(W/art.width, H/art.height);
+
+  // 1. code types itself
+  if(t < 5){
+    x.globalAlpha = 1-ease(t-3.5);
+    x.font = `${Math.max(12,Math.min(18,W/30))}px monospace`;
+    x.fillStyle = "#d9b99b"; x.textAlign = "left";
+    let n = t*200;
+    for(let i=0;i<40 && n>0;i++){
+      const line = code[i%code.length];
+      x.fillText(line.slice(0,n), 20, 40+i*24); n -= line.length;
+    }
+  }
+  // 2. letters fly into place
+  if(t > 3.5 && t < 9){
+    x.font = `bold ${Math.max(6,10*fit*2)}px monospace`; x.textBaseline = "top";
+    const ox = (W-art.width*fit)/2, oy = (H-art.height*fit)/2;
+    x.globalAlpha = ease(t-3.5)*(1-ease((t-7.5)/1.5));
+    for(const q of cells){
+      const m = ease((t-4-q.d*3)/2.5);
+      x.fillStyle = q.col;
+      x.fillText(q.ch, q.rx*W*(1-m)+(ox+q.tx*fit)*m, q.ry*H*(1-m)+(oy+q.ty*fit)*m);
+    }
+    x.textBaseline = "alphabetic";
+  }
+  // 3. portrait appears, then slowly zooms into one eye
+  if(t > 7){
+    const z = ease((t-11)/7), back = ease((t-20)/3);
+    const k = z*(1-back);
+    const s = fit*(1+2.2*k);
+    const fx = .5+(.73-.5)*k, fy = .5+(.43-.5)*k;
+    x.globalAlpha = ease((t-7)/2);
+    x.drawImage(art, W/2-art.width*fx*s, H/2-art.height*fy*s, art.width*s, art.height*s);
+  }
+  // 4. message
+  if(t > 22){
+    x.globalAlpha = ease((t-22)/2);
+    x.textAlign = "center"; x.fillStyle = "#f3ddca";
+    x.font = `italic ${Math.min(34,W/14)}px Georgia, serif`;
+    x.fillText(MESSAGE, W/2, Math.min(H-40, H/2+art.height*fit/2+60));
+  }
+}
+
+</script></body></html>
