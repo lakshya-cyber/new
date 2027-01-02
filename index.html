@@ -24,12 +24,12 @@ function resize(){
 addEventListener("resize", resize); resize();
 let started = false;
 
-const audio = new Audio("./Adriano Celentano - Ja tebia liubliu.mp3");
+const audio = new Audio("./G-Eazy - Him & I.mp3");
 audio.loop = true;
 audio.volume = 0.7;
 
 function music() {
-    audio.currentTime = 0;
+    audio.currentTime = 66;
     audio.play().catch(error => {
         console.log("Audio playback error:", error);
     });
